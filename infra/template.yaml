@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ALAAV single-Lambda cold-wave decision support prototype
+
+Parameters:
+  BedrockEnabled:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+  TranscribeEnabled:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+  BedrockRegion:
+    Type: String
+    Default: ap-south-1
+  BedrockModelId:
+    Type: String
+    Default: ""
+  SharedSecret:
+    Type: String
+    NoEcho: true
+  CorsOrigin:
+    Type: String
+    Default: http://localhost:5173
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 28
+    Environment:
+      Variables:
+        REPO_BACKEND: dynamo
+        SHARED_SECRET: !Ref SharedSecret
+        CORS_ORIGIN: !Ref CorsOrigin
+        BEDROCK_ENABLED: !Ref BedrockEnabled
+        TRANSCRIBE_ENABLED: !Ref TranscribeEnabled
+        BEDROCK_REGION: !Ref BedrockRegion
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsOrigin
+        AllowHeaders: ["Content-Type", "X-Alaav-Key"]
+        AllowMethods: ["GET", "POST", "PATCH", "DELETE"]
+  AlaavFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.main.handler
+      CodeUri: ../backend
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlaavTable
+        - S3CrudPolicy:
+            BucketName: !Ref AlaavBucket
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+  AlaavTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: alaav
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+  AlaavBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        BlockPublicBuckets: true
+        IgnorePublicAcls: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: VoiceSevenDayExpiry
+            Prefix: voice/
+            Status: Enabled
+            ExpirationInDays: 7
