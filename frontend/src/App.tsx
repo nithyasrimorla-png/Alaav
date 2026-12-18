@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker } from "react-leaflet";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { api } from "./api";
+import { Benchmark } from "./Benchmark";
 import type { Depot, Plan, Report, Team } from "./types";
 
 const pages = ["Dashboard", "Command Map", "Plans", "Compare", "Reports", "Resources", "What-if", "Benchmark", "Audit"] as const;
@@ -121,5 +122,4 @@ function Reports({operationId,reports}:{operationId:string,reports:Report[]}) {
 }
 function Resources({depots,teams}:{depots:Depot[],teams:Team[]}) { return <section className="content"><div className="grid"><div className="panel"><h3>Depots</h3>{depots.map(d=><div className="resource" key={d.id}><b>{d.name}</b><span>{d.kit_stock} kits</span></div>)}</div><div className="panel"><h3>Teams</h3>{teams.map(t=><div className="resource" key={t.id}><b>{t.name}</b><span>{t.capacity_kits} capacity · {t.status}</span></div>)}</div></div></section> }
 function WhatIf({operationId,onGenerate}:{operationId:string,onGenerate:()=>void}) { const [temp,setTemp]=useState(4);const [shift,setShift]=useState(240);const [lam,setLam]=useState(2);return <section className="content panel"><h2>What-if</h2><label>Temperature <b>{temp}°C</b><input type="range" min="-10" max="15" value={temp} onChange={e=>setTemp(+e.target.value)}/></label><label>Shift <b>{shift} min</b><input type="range" min="60" max="480" value={shift} onChange={e=>setShift(+e.target.value)}/></label><label>Lambda <b>{lam}</b><input type="range" min="0" max="5" step=".1" value={lam} onChange={e=>setLam(+e.target.value)}/></label><button onClick={onGenerate}>Live re-plan</button></section> }
-function Benchmark(){ return <section className="content"><div className="panel"><h2>Benchmark</h2><p>No benchmark has been run yet. Use <code>python -m eval.run_benchmark --quick</code>.</p></div></section> }
 function Audit({operationId}:{operationId:string}){const audit=useQuery({queryKey:["audit",operationId],queryFn:()=>api<any>(`/operations/${operationId}/audit`)});return <section className="content"><div className="panel"><h2>Audit log</h2>{audit.data?.events?.map((e:any)=><div className="activity" key={e.id}><i/><span>{e.what}</span><b>{e.who}</b></div>)||<p>No approval events.</p>}</div></section>}

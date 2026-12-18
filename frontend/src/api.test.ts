@@ -6,7 +6,8 @@ describe("API client", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ok:true}), {status:200}));
     vi.stubGlobal("fetch", fetchMock);
     await api("/health");
-    const [, options] = fetchMock.mock.calls[0];
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/health");
     expect(options.headers["Content-Type"]).toBe("application/json");
   });
 });

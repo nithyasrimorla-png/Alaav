@@ -384,8 +384,9 @@ def sensitivity(operation_id: str):
 
 @app.get("/benchmark/latest")
 def benchmark_latest():
-    return {"result": None, "synthetic": True,
-            "detail": "Run backend/eval/run_benchmark.py to generate benchmark data"}
+    result = repo.benchmark()
+    return {"result": result, "synthetic": True,
+            "detail": None if result else "Run backend/eval/run_benchmark.py to generate benchmark data"}
 
 
 handler = Mangum(app, lifespan="off")

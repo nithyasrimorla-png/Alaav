@@ -1,0 +1,19 @@
+{
+  "name": "ALAAV",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [5173, 8000],
+  "portsAttributes": {
+    "5173": {
+      "label": "ALAAV frontend",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
+    },
+    "8000": {
+      "label": "ALAAV backend",
+      "visibility": "private"
+    }
+  },
+  "remoteEnv": {
+    "CORS_ORIGIN": "https://super-fiesta-wr6q9v6xrvq9cg6xj-5173.app.github.dev"
+  }
+}

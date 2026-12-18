@@ -58,6 +58,12 @@ class DynamoRepo(RepoBase):
     def audit(self, operation_id):
         items = self._full_query(operation_id)
         return [from_dynamo(i["data"]) for i in items if i["SK"].startswith("AUDIT#")]
+    def save_benchmark(self, result):
+        self.table.put_item(Item={"PK": "BENCHMARK", "SK": "LATEST",
+                                  "data": to_dynamo(result)})
+    def benchmark(self):
+        item = self.table.get_item(Key={"PK": "BENCHMARK", "SK": "LATEST"}).get("Item")
+        return from_dynamo(item["data"]) if item else None
     def _full_query(self, operation_id):
         items = []
         kwargs = {"KeyConditionExpression": Key("PK").eq(f"OP#{operation_id}")}

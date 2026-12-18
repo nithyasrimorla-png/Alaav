@@ -23,6 +23,10 @@ npm run dev
 
 Open `http://localhost:5173`. The default repository is memory-only and does not require AWS.
 
+The frontend sends API requests to `/api` and Vite proxies them to
+`http://127.0.0.1:8000`; no public backend URL is required. The Codespaces
+devcontainer keeps the backend port private and exposes only the frontend.
+
 ## Tests and benchmark
 
 ```bash
@@ -33,6 +37,10 @@ python -m eval.run_benchmark
 ```
 
 Benchmark figures must come from this harness. Only held-out seed output (1000-1049) should be reported as evaluation results.
+
+The benchmark CLI persists its latest synthetic result to
+`backend/data/benchmark_latest.json`; the API and Benchmark page read that
+artifact. The file is local-only and is ignored by Git.
 
 Held-out seed run (actual, synthetic): mean priority-weighted improvement `1765.84`, 95% CI `±173.97`, win rate `100%` over 50 held-out seeds. In this run, nearest-first did not win any scenario.
 

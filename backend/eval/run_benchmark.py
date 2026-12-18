@@ -8,6 +8,7 @@ from app.domain.solver.allocate import allocate
 from app.domain.solver.construct import construct
 from app.domain.solver.baseline import build_nearest_baseline
 from app.domain.solver.metrics import calculate_metrics
+from app.services.repo_memory import MemoryRepo
 from eval.generator import generate
 
 
@@ -43,6 +44,7 @@ def main():
     args = parser.parse_args()
     seeds = list(range(10)) if args.quick else list(range(1000, 1050))
     result = run(seeds)
+    MemoryRepo().save_benchmark(result)
     print(json.dumps(result, indent=2))
 
 
